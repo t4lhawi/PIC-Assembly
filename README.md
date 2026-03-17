@@ -84,12 +84,20 @@
 ---
 
 ## 2. Registre STATUS
-
-| Bit | Nom | Rôle |
-|-----|-----|------|
-| RP0 | Bank Select | `0` = Bank 0, `1` = Bank 1 |
-| Z   | Zero Flag   | `1` si le résultat est nul |
-| C   | Carry Flag  | Retenue des opérations arithmétiques |
+ 
+   - **STATUS — Registre d'État** `(adresse 0x03)`
+ 
+      | Bit 7 | Bit 6 | Bit 5 | Bit 4 | Bit 3 | Bit 2 | Bit 1 | Bit 0 |
+      |-------|-------|-------|-------|-------|-------|-------|-------|
+      | **IRP** | **RP1** | **RP0** | **TO̅** | **PD̅** | **Z** | **DC** | **C** |
+ 
+      - **IRP / RP1** : Sélection banque adressage indirect — toujours `0` sur PIC16F84
+      - **RP0** : Sélection banque — `0` = Bank 0 · `1` = Bank 1
+      - **TO̅** : Time-Out — `0` = reset par WDT
+      - **PD̅** : Power-Down — `0` = instruction `SLEEP` exécutée
+      - **Z** : Zero Flag — `1` si résultat nul
+      - **DC** : Digit Carry — retenue nibble bas → haut
+      - **C** : Carry Flag — `1` si retenue sur 8 bits
 
 ---
 
