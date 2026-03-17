@@ -7,63 +7,63 @@
 # Plan du Contenu :
 
 - ## **[Architecture du PIC16F84](#1-architecture-du-pic16f84)**
-   - **[Registres Spéciaux](#architecture-du-pic16f84)**
+   - **[Registres Spéciaux](#1-architecture-du-pic16f84)**
    - **[Ports I/O](#1-architecture-du-pic16f84)**
    - **[Banques Mémoire](#1-architecture-du-pic16f84)**
 
 - ## **[Registre STATUS](#2-registre-status)**
-   - **[RP0 — Sélection de Banque](#registre-status)**
+   - **[RP0 — Sélection de Banque](#2-registre-status)**
    - **[Z — Flag Zéro](#2-registre-status)**
    - **[C — Flag Retenue](#2-registre-status)**
 
-- ## **[Structure d'un Programme](#structure-dun-programme)**
+- ## **[Structure d'un Programme](#3-structure-dun-programme)**
    - **[ORG 0x00 — Point d'Entrée Principal](#3-structure-dun-programme)**
    - **[ORG 0x04 — Vecteur d'Interruption](#3-structure-dun-programme)**
 
-- ## **[Instructions de Déplacement](#instructions-de-déplacement)**
-   - **[MOVLW k](#instructions-de-déplacement)**
-   - **[MOVWF f](#instructions-de-déplacement)**
-   - **[MOVF f,d](#instructions-de-déplacement)**
+- ## **[Instructions de Déplacement](#4-instructions-de-déplacement)**
+   - **[MOVLW k](#4-instructions-de-déplacement)**
+   - **[MOVWF f](#4-instructions-de-déplacement)**
+   - **[MOVF f,d](#4-instructions-de-déplacement)**
 
-- ## **[Instructions Logiques / Binaires](#instructions-logiques--binaires)**
-   - **[ANDLW / ANDWF](#instructions-logiques--binaires)**
-   - **[IORLW / IORWF](#instructions-logiques--binaires)**
-   - **[XORLW / XORWF](#instructions-logiques--binaires)**
+- ## **[Instructions Logiques / Binaires](#5-instructions-logiques--binaires)**
+   - **[ANDLW / ANDWF](#5-instructions-logiques--binaires)**
+   - **[IORLW / IORWF](#5-instructions-logiques--binaires)**
+   - **[XORLW / XORWF](#5-instructions-logiques--binaires)**
 
-- ## **[Instructions Arithmétiques](#instructions-arithmétiques)**
-   - **[ADDLW / ADDWF](#instructions-arithmétiques)**
-   - **[SUBLW / SUBWF](#instructions-arithmétiques)**
-   - **[INCF / DECF](#instructions-arithmétiques)**
-   - **[INCFSZ / DECFSZ](#instructions-arithmétiques)**
+- ## **[Instructions Arithmétiques](#6-instructions-arithmétiques)**
+   - **[ADDLW / ADDWF](#6-instructions-arithmétiques)**
+   - **[SUBLW / SUBWF](#6-instructions-arithmétiques)**
+   - **[INCF / DECF](#6-instructions-arithmétiques)**
+   - **[INCFSZ / DECFSZ](#6-instructions-arithmétiques)**
 
-- ## **[Instructions de Contrôle / Saut](#instructions-de-contrôle--saut)**
-   - **[GOTO / CALL](#instructions-de-contrôle--saut)**
-   - **[RETURN / RETLW](#instructions-de-contrôle--saut)**
-   - **[RETFIE](#instructions-de-contrôle--saut)**
+- ## **[Instructions de Contrôle / Saut](#7-instructions-de-contrôle--saut)**
+   - **[GOTO / CALL](#7-instructions-de-contrôle--saut)**
+   - **[RETURN / RETLW](#7-instructions-de-contrôle--saut)**
+   - **[RETFIE](#7-instructions-de-contrôle--saut)**
 
-- ## **[Instructions de Manipulation de Bits](#instructions-de-manipulation-de-bits)**
-   - **[BSF / BCF](#instructions-de-manipulation-de-bits)**
-   - **[BTFSC / BTFSS](#instructions-de-manipulation-de-bits)**
+- ## **[Instructions de Manipulation de Bits](#8-instructions-de-manipulation-de-bits)**
+   - **[BSF / BCF](#8-instructions-de-manipulation-de-bits)**
+   - **[BTFSC / BTFSS](#8-instructions-de-manipulation-de-bits)**
 
-- ## **[Instructions Diverses](#instructions-diverses)**
-   - **[NOP / CLRW / CLRF](#instructions-diverses)**
-   - **[SWAPF / COMF](#instructions-diverses)**
-   - **[RLF / RRF](#instructions-diverses)**
-   - **[SLEEP / CLRWDT](#instructions-diverses)**
+- ## **[Instructions Diverses](#9-instructions-diverses)**
+   - **[NOP / CLRW / CLRF](#9-instructions-diverses)**
+   - **[SWAPF / COMF](#9-instructions-diverses)**
+   - **[RLF / RRF](#9-instructions-diverses)**
+   - **[SLEEP / CLRWDT](#9-instructions-diverses)**
 
-- ## **[Adressage Indirect — FSR / INDF](#adressage-indirect-fsr--indf)**
+- ## **[Adressage Indirect — FSR / INDF](#10-adressage-indirect-fsr--indf)**
 
-- ## **[Temporisation Logicielle](#temporisation-logicielle)**
+- ## **[Temporisation Logicielle](#11-temporisation-logicielle)**
 
-- ## **[Timer0 (TMR0)](#timer0)**
-   - **[OPTION_REG — Prescaler & Source d'Horloge](#6-timer0)**
-   - **[T0IF — Flag de Débordement](#6-timer0)**
+- ## **[Timer0 (TMR0)](#12-timer0)**
+   - **[OPTION_REG — Prescaler & Source d'Horloge](#12-timer0)**
+   - **[T0IF — Flag de Débordement](#12-timer0)**
 
-- ## **[Interruptions](#interruptions)**
-   - **[Registre INTCON](#7-interruptions)**
-   - **[Sauvegarde & Restauration du Contexte](#7-interruptions)**
+- ## **[Interruptions](#13-interruptions)**
+   - **[Registre INTCON](#13-interruptions)**
+   - **[Sauvegarde & Restauration du Contexte](#13-interruptions)**
 
-- ## **[Watchdog Timer (WDT)](#watchdog-timer-wdt)**
+- ## **[Watchdog Timer (WDT)](#14-watchdog-timer-wdt)**
 
 <!---
 <h3 align="center"><a href="https://ww1.microchip.com/downloads/jp/DeviceDoc/jp547043.pdf" target="_blank">Data Sheet - PIC18(L)F2X/4XK22</a></h3>
@@ -74,7 +74,7 @@
 
 ---
 
-## Architecture du PIC16F84
+## 1. Architecture du PIC16F84
 
 - Microcontrôleur **8 bits**, architecture **RISC**
 - **Deux banques mémoire** : Bank 0 et Bank 1 (sélectionnées via **RP0** du registre STATUS)
@@ -83,7 +83,7 @@
 
 ---
 
-## Registre STATUS
+## 2. Registre STATUS
 
 | Bit | Nom | Rôle |
 |-----|-----|------|
@@ -93,7 +93,7 @@
 
 ---
 
-## Structure d'un Programme
+## 3. Structure d'un Programme
 
 ```assembly
     ORG 0x00        ; Point d'entrée du programme principal
@@ -107,7 +107,7 @@
 
 ---
 
-## Instructions de Déplacement
+## 4. Instructions de Déplacement
 
 1. **MOVLW k**  
    Charge la constante `k` dans W.  
@@ -131,7 +131,7 @@
 
 ---
 
-## Instructions Logiques / Binaires
+## 5. Instructions Logiques / Binaires
 
 4. **ANDLW k**  
    ET logique entre W et la constante `k`. Affecte **Z**.  
@@ -171,7 +171,7 @@
 
 ---
 
-## Instructions Arithmétiques
+## 6. Instructions Arithmétiques
 
 10. **ADDLW k**  
     Additionne la constante `k` à W. Affecte **C, Z**.  
@@ -225,7 +225,7 @@
 
 ---
 
-## Instructions de Contrôle / Saut
+## 7. Instructions de Contrôle / Saut
 
 18. **GOTO addr**  
     Saut inconditionnel à l'adresse `addr` (2 cycles).  
@@ -259,7 +259,7 @@
 
 ---
 
-## Instructions de Manipulation de Bits
+## 8. Instructions de Manipulation de Bits
 
 23. **BSF f,b**  
     Met le bit `b` du registre `f` à **1**.  
@@ -291,7 +291,7 @@
 
 ---
 
-## Instructions Diverses
+## 9. Instructions Diverses
 
 27. **NOP**  
     Aucune opération — délai d'un cycle machine.  
@@ -351,7 +351,7 @@
 
 ---
 
-## Adressage Indirect (FSR / INDF)
+## 10. Adressage Indirect (FSR / INDF)
 
 L'adressage indirect permet de parcourir dynamiquement la mémoire RAM via les registres **FSR** (pointeur) et **INDF** (fenêtre sur la valeur pointée).
 
@@ -364,7 +364,7 @@ MOVWF INDF      ; Écrit 0x55 à l'adresse 0x20  (via FSR)
 
 ---
 
-## Temporisation Logicielle
+## 11. Temporisation Logicielle
 
 Deux boucles imbriquées pour créer un délai logiciel :
 
@@ -385,7 +385,7 @@ D2:
 
 ---
 
-## Timer0
+## 12. Timer0
 
 - **TMR0** : compteur/temporisateur 8 bits
 - Configuré via **OPTION_REG** (source d'horloge, prescaler, front actif)
@@ -400,7 +400,7 @@ BCF  STATUS, RP0        ; Bank 0
 
 ---
 
-## Interruptions
+## 13. Interruptions
 
 - Vecteur d'interruption à **ORG 0x04**
 - Registre **INTCON** — bits principaux :
@@ -431,7 +431,7 @@ BCF  STATUS, RP0        ; Bank 0
 
 ---
 
-## Watchdog Timer (WDT)
+## 14. Watchdog Timer (WDT)
 
 - Timer de sécurité intégré : si non réinitialisé, provoque un **reset** du PIC.
 - Le bit **TO** (TIME-OUT) du registre STATUS = `0` indique un reset causé par le WDT.
