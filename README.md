@@ -51,19 +51,19 @@
    - **[RLF / RRF](#instructions-diverses)**
    - **[SLEEP / CLRWDT](#instructions-diverses)**
 
-- ## **[Adressage Indirect — FSR / INDF](#4-adressage-indirect-fsr--indf)**
+- ## **[Adressage Indirect — FSR / INDF](#adressage-indirect-fsr--indf)**
 
-- ## **[Temporisation Logicielle](#5-temporisation-logicielle)**
+- ## **[Temporisation Logicielle](#temporisation-logicielle)**
 
-- ## **[Timer0 (TMR0)](#6-timer0)**
+- ## **[Timer0 (TMR0)](#timer0)**
    - **[OPTION_REG — Prescaler & Source d'Horloge](#6-timer0)**
    - **[T0IF — Flag de Débordement](#6-timer0)**
 
-- ## **[Interruptions](#7-interruptions)**
+- ## **[Interruptions](#interruptions)**
    - **[Registre INTCON](#7-interruptions)**
    - **[Sauvegarde & Restauration du Contexte](#7-interruptions)**
 
-- ## **[Watchdog Timer (WDT)](#8-watchdog-timer-wdt)**
+- ## **[Watchdog Timer (WDT)](#watchdog-timer-wdt)**
 
 <!---
 <h3 align="center"><a href="https://ww1.microchip.com/downloads/jp/DeviceDoc/jp547043.pdf" target="_blank">Data Sheet - PIC18(L)F2X/4XK22</a></h3>
@@ -351,7 +351,7 @@
 
 ---
 
-## 4. Adressage Indirect (FSR / INDF)
+## Adressage Indirect (FSR / INDF)
 
 L'adressage indirect permet de parcourir dynamiquement la mémoire RAM via les registres **FSR** (pointeur) et **INDF** (fenêtre sur la valeur pointée).
 
@@ -364,7 +364,7 @@ MOVWF INDF      ; Écrit 0x55 à l'adresse 0x20  (via FSR)
 
 ---
 
-## 5. Temporisation Logicielle
+## Temporisation Logicielle
 
 Deux boucles imbriquées pour créer un délai logiciel :
 
@@ -385,7 +385,7 @@ D2:
 
 ---
 
-## 6. Timer0
+## Timer0
 
 - **TMR0** : compteur/temporisateur 8 bits
 - Configuré via **OPTION_REG** (source d'horloge, prescaler, front actif)
@@ -400,7 +400,7 @@ BCF  STATUS, RP0        ; Bank 0
 
 ---
 
-## 7. Interruptions
+## Interruptions
 
 - Vecteur d'interruption à **ORG 0x04**
 - Registre **INTCON** — bits principaux :
@@ -431,7 +431,7 @@ BCF  STATUS, RP0        ; Bank 0
 
 ---
 
-## 8. Watchdog Timer (WDT)
+## Watchdog Timer (WDT)
 
 - Timer de sécurité intégré : si non réinitialisé, provoque un **reset** du PIC.
 - Le bit **TO** (TIME-OUT) du registre STATUS = `0` indique un reset causé par le WDT.
@@ -444,50 +444,6 @@ BOUCLE:
     GOTO BOUCLE
 ```
 
----
-
-## 9. Exemple Complet — Allumer une LED sur RB0
-
-```assembly
-; Objectif : Configurer RB0 en sortie et allumer une LED
-
-    ORG 0x00
-
-    BSF  STATUS, RP0    ; Aller en Bank 1 (pour accéder à TRISB)
-    BCF  TRISB, 0       ; Mettre RB0 en sortie (bit = 0)
-    BCF  STATUS, RP0    ; Revenir en Bank 0
-
-    BSF  PORTB, 0       ; Mettre RB0 à 1  → LED allumée
-
-    END
-```
-
----
-
-## 10. Bonnes Pratiques en Assembleur
-
-- **Toujours commenter** son code (`;` pour les commentaires)
-- **Utiliser des labels** plutôt que des adresses absolues
-- **Sauvegarder le contexte** (W et STATUS) dans les routines d'interruption
-- **Garder un style uniforme** : indentation cohérente, majuscules pour les mnémoniques
-- **Initialiser les TRIS** avant d'utiliser les ports (Bank 1)
-- **Réinitialiser le WDT** si le chien de garde est activé
-
----
-
-## Tableau Récapitulatif des Drapeaux Affectés
-
-| Instruction | Z | C |
-|-------------|:-:|:-:|
-| ADDLW / ADDWF | ✓ | ✓ |
-| SUBLW / SUBWF | ✓ | ✓ |
-| ANDLW / IORLW / XORLW | ✓ | — |
-| ANDWF / IORWF / XORWF | ✓ | — |
-| INCF / DECF | ✓ | — |
-| INCFSZ / DECFSZ | — | — |
-| COMF / MOVF | ✓ | — |
-| RLF / RRF | — | ✓ |
-| CLRF / CLRW | ✓ | — |
 
 ---
 
