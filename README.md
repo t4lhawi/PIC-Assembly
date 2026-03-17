@@ -1,315 +1,426 @@
-# Résumé des Instructions en Langage Assembleur (PIC16F877)
+# Résumé des Instructions en Langage Assembleur (PIC16F84)
 
-> Architecture **RISC midrange** — 35 instructions, 1 mot = 14 bits, registre de travail **W**.  
-> Paramètre `d` : `0` = résultat dans **W**, `1` = résultat dans **f**. Paramètre `b` : numéro de bit (0–7).
+> Architecture **RISC 8 bits** — ~35 instructions, registre de travail **W (WREG)**.  
+> Paramètre `d` : `W` ou `0` = résultat dans **W**, `F` ou `1` = résultat dans **f**.  
+> Paramètre `b` : numéro de bit (0–7).
 
 ---
 
-## Transfert de Données
+## 1. Architecture du PIC16F84
+
+- Microcontrôleur **8 bits**, architecture **RISC**
+- **Deux banques mémoire** : Bank 0 et Bank 1 (sélectionnées via **RP0** du registre STATUS)
+- **Ports** : PORTA (5 bits : RA0–RA4) et PORTB (8 bits : RB0–RB7)
+- **Registres spéciaux** : WREG, STATUS, FSR, INDF, TMR0, PCL, INTCON, OPTION_REG, TRISB, TRISA
+
+---
+
+## 2. Registre STATUS
+
+| Bit | Nom | Rôle |
+|-----|-----|------|
+| RP0 | Bank Select | `0` = Bank 0, `1` = Bank 1 |
+| Z   | Zero Flag   | `1` si le résultat est nul |
+| C   | Carry Flag  | Retenue des opérations arithmétiques |
+
+---
+
+## 3. Structure d'un Programme
+
+```assembly
+    ORG 0x00        ; Point d'entrée du programme principal
+    ; ... instructions utilisateur ...
+
+    ORG 0x04        ; Vecteur d'interruption
+    ; ... routine d'interruption ...
+
+    END             ; Fin du programme
+```
+
+---
+
+## Instructions de Déplacement
 
 1. **MOVLW k**  
    Charge la constante `k` dans W.  
    ```assembly
-   MOVLW 0x25     ; W = 0x25
+   MOVLW 0x25      ; W = 0x25
    ```
 
 2. **MOVWF f**  
-   Transfère W vers le registre `f`.  
+   Copie W dans le registre `f` (adresse mémoire).  
    ```assembly
-   MOVWF PORTB    ; PORTB = W
+   MOVWF PORTB     ; PORTB = W
+   MOVWF 0x20      ; Mémoire[0x20] = W
    ```
 
 3. **MOVF f,d**  
-   Charge le registre `f` (d=0 → W, d=1 → f). Met Z à jour.  
+   Copie le contenu de `f` dans W (`d=W`) ou dans `f` lui-même (`d=F`). Affecte **Z**.  
    ```assembly
-   MOVF PORTA, 0  ; W = PORTA
-   MOVF TEMP, 1   ; Teste TEMP (met Z=1 si TEMP=0)
-   ```
-
-4. **CLRW**  
-   Efface le registre W (W = 0). Met Z=1.  
-   ```assembly
-   CLRW           ; W = 0
-   ```
-
-5. **CLRF f**  
-   Efface le registre `f` (f = 0). Met Z=1.  
-   ```assembly
-   CLRF PORTB     ; PORTB = 0x00
-   ```
-
-6. **SWAPF f,d**  
-   Échange le nibble haut et le nibble bas de `f`.  
-   ```assembly
-   SWAPF TEMP, 0  ; W = nibbles de TEMP échangés
+   MOVF PORTA, W   ; W = PORTA
+   MOVF TEMP, F    ; Teste TEMP (Z=1 si TEMP=0)
    ```
 
 ---
 
-## Arithmétique
+## Instructions Logiques / Binaires
 
-7. **ADDLW k**  
-   Additionne la constante `k` à W. Affecte C, DC, Z.  
+4. **ANDLW k**  
+   ET logique entre W et la constante `k`. Affecte **Z**.  
    ```assembly
-   ADDLW 0x05     ; W = W + 5
+   ANDLW 0x0F      ; W = W AND 0x0F  (isole le nibble bas)
    ```
 
-8. **ADDWF f,d**  
-   Additionne W et `f`. Affecte C, DC, Z.  
+5. **ANDWF f,d**  
+   ET logique entre W et `f`. Affecte **Z**.  
    ```assembly
-   ADDWF COMPTEUR, 1  ; COMPTEUR = COMPTEUR + W
+   ANDWF PORTA, W  ; W = W AND PORTA
    ```
 
-9. **SUBLW k**  
-   Soustrait W de la constante k (W = k − W). Affecte C, DC, Z.  
+6. **IORLW k**  
+   OU inclusif entre W et la constante `k`. Affecte **Z**.  
    ```assembly
-   SUBLW 0x10     ; W = 0x10 - W
+   IORLW 0x80      ; W = W OR 0x80  (met le bit 7 à 1)
    ```
 
-10. **SUBWF f,d**  
-    Soustrait W de `f` (d = f − W). Affecte C, DC, Z.  
+7. **IORWF f,d**  
+   OU inclusif entre W et `f`. Affecte **Z**.  
+   ```assembly
+   IORWF FLAGS, F  ; FLAGS = FLAGS OR W
+   ```
+
+8. **XORLW k**  
+   OU exclusif entre W et la constante `k`. Affecte **Z**.  
+   ```assembly
+   XORLW 0xFF      ; W = NOT W  (complément via XOR)
+   ```
+
+9. **XORWF f,d**  
+   OU exclusif entre W et `f`. Affecte **Z**.  
+   ```assembly
+   XORWF PORTB, F  ; Inverse tous les bits de PORTB
+   ```
+
+---
+
+## Instructions Arithmétiques
+
+10. **ADDLW k**  
+    Additionne la constante `k` à W. Affecte **C, Z**.  
     ```assembly
-    SUBWF TOTAL, 1 ; TOTAL = TOTAL - W
+    ADDLW 0x05      ; W = W + 5
     ```
 
-11. **INCF f,d**  
-    Incrémente `f` de 1. Affecte Z.  
+11. **ADDWF f,d**  
+    Additionne W et `f`. Affecte **C, Z**.  
     ```assembly
-    INCF COMPTEUR, 1 ; COMPTEUR = COMPTEUR + 1
+    ADDWF COMPTEUR, F ; COMPTEUR = COMPTEUR + W
     ```
 
-12. **DECF f,d**  
-    Décrémente `f` de 1. Affecte Z.  
+12. **SUBLW k**  
+    Soustrait W de la constante k (W = k − W). Affecte **C, Z**.  
     ```assembly
-    DECF COMPTEUR, 1 ; COMPTEUR = COMPTEUR - 1
+    SUBLW 0x10      ; W = 0x10 - W
     ```
 
-13. **INCFSZ f,d**  
-    Incrémente `f`, saute l'instruction suivante si résultat = 0.  
+13. **SUBWF f,d**  
+    Soustrait W de `f`. Affecte **C, Z**.  
     ```assembly
-    INCFSZ CPTR, 1 ; CPTR++, skip si CPTR = 0
-    GOTO BOUCLE
+    SUBWF TOTAL, F  ; TOTAL = TOTAL - W
     ```
 
-14. **DECFSZ f,d**  
-    Décrémente `f`, saute l'instruction suivante si résultat = 0.  
+14. **INCF f,d**  
+    Incrémente `f` de 1. Affecte **Z**.  
     ```assembly
-    DECFSZ CPTR, 1 ; CPTR--, skip si CPTR = 0
-    GOTO BOUCLE
+    INCF COMPTEUR, F ; COMPTEUR = COMPTEUR + 1
+    ```
+
+15. **DECF f,d**  
+    Décrémente `f` de 1. Affecte **Z**.  
+    ```assembly
+    DECF COMPTEUR, F ; COMPTEUR = COMPTEUR - 1
+    ```
+
+16. **INCFSZ f,d**  
+    Incrémente `f`, **saute** l'instruction suivante si résultat = 0.  
+    ```assembly
+    INCFSZ CPTR, F  ; CPTR++, skip si CPTR = 0
+    GOTO   BOUCLE
+    ```
+
+17. **DECFSZ f,d**  
+    Décrémente `f`, **saute** l'instruction suivante si résultat = 0.  
+    ```assembly
+    DECFSZ CPTR, F  ; CPTR--, skip si CPTR = 0
+    GOTO   BOUCLE
     ```
 
 ---
 
-## Logique
+## Instructions de Contrôle / Saut
 
-15. **ANDLW k**  
-    ET logique entre W et la constante `k`.  
-    ```assembly
-    ANDLW 0x0F     ; W = W AND 0x0F  (garde nibble bas)
-    ```
-
-16. **ANDWF f,d**  
-    ET logique entre W et `f`. Affecte Z.  
-    ```assembly
-    ANDWF PORTA, 0 ; W = W AND PORTA
-    ```
-
-17. **IORLW k**  
-    OU inclusif entre W et la constante `k`. Affecte Z.  
-    ```assembly
-    IORLW 0x80     ; W = W OR 0x80  (met bit 7 à 1)
-    ```
-
-18. **IORWF f,d**  
-    OU inclusif entre W et `f`. Affecte Z.  
-    ```assembly
-    IORWF FLAGS, 1 ; FLAGS = FLAGS OR W
-    ```
-
-19. **XORLW k**  
-    OU exclusif entre W et la constante `k`. Affecte Z.  
-    ```assembly
-    XORLW 0xFF     ; W = NOT W  (complément via XOR)
-    ```
-
-20. **XORWF f,d**  
-    OU exclusif entre W et `f`. Affecte Z.  
-    ```assembly
-    XORWF PORTB, 1 ; Inverse tous les bits de PORTB
-    ```
-
-21. **COMF f,d**  
-    Complément à 1 de `f`. Affecte Z.  
-    ```assembly
-    COMF MASQUE, 0 ; W = NOT MASQUE
-    ```
-
----
-
-## Manipulation de Bits
-
-22. **BCF f,b**  
-    Met le bit `b` du registre `f` à **0**.  
-    ```assembly
-    BCF STATUS, C  ; Efface le Carry
-    BCF PORTB, 3   ; Met RB3 à 0
-    ```
-
-23. **BSF f,b**  
-    Met le bit `b` du registre `f` à **1**.  
-    ```assembly
-    BSF STATUS, RP0 ; Sélectionne la banque 1
-    BSF PORTB, 0    ; Met RB0 à 1
-    ```
-
-24. **BTFSC f,b**  
-    Teste le bit `b` de `f` — saute si = **0** (Bit Test, skip if Clear).  
-    ```assembly
-    BTFSC PORTA, 0  ; Skip si RA0 = 0
-    GOTO ALLUME_LED ; Sinon aller à ALLUME_LED
-    ```
-
-25. **BTFSS f,b**  
-    Teste le bit `b` de `f` — saute si = **1** (Bit Test, skip if Set).  
-    ```assembly
-    BTFSS INTCON, GIE ; Skip si interruptions activées
-    GOTO PAS_INT
-    ```
-
----
-
-## Rotation et Décalage
-
-26. **RLF f,d**  
-    Rotation à gauche de `f` via le **Carry**. Affecte C.  
-    ```assembly
-    ; Avant : C=0, f=0b10110011
-    RLF VALEUR, 1   ; f=0b01100110, C=1
-    ```
-
-27. **RRF f,d**  
-    Rotation à droite de `f` via le **Carry**. Affecte C.  
-    ```assembly
-    ; Avant : C=1, f=0b10110010
-    RRF VALEUR, 1   ; f=0b11011001, C=0
-    ```
-
----
-
-## Branchement et Sous-programmes
-
-28. **GOTO k**  
-    Saut inconditionnel à l'adresse `k` (2 cycles).  
+18. **GOTO addr**  
+    Saut inconditionnel à l'adresse `addr` (2 cycles).  
     ```assembly
     GOTO BOUCLE     ; Saute à l'étiquette BOUCLE
     ```
 
-29. **CALL k**  
-    Appel d'un sous-programme à l'adresse `k`. Empile PC+1. (2 cycles)  
+19. **CALL addr**  
+    Appel d'un sous-programme à `addr`. Empile PC+1. (2 cycles)  
     ```assembly
     CALL INIT_LCD   ; Appelle le sous-programme INIT_LCD
     ```
 
-30. **RETURN**  
-    Retour de sous-programme — dépile et charge PC. (2 cycles)  
+20. **RETURN**  
+    Retour d'un sous-programme — dépile et charge PC. (2 cycles)  
     ```assembly
-    RETURN          ; Retour à l'appelant
+    RETURN          ; Retour à l'instruction suivant le CALL
     ```
 
-31. **RETLW k**  
+21. **RETLW k**  
     Retour de sous-programme avec W = constante `k`. (2 cycles)  
     ```assembly
-    RETLW 0x00      ; W = 0, puis retour
+    RETLW 0x00      ; W = 0 puis retour à l'appelant
     ```
 
-32. **RETFIE**  
-    Retour d'interruption — dépile PC et réactive GIE. (2 cycles)  
+22. **RETFIE**  
+    Retour d'interruption — dépile PC et réactive **GIE**. (2 cycles)  
     ```assembly
     RETFIE          ; Fin de routine d'interruption
     ```
 
 ---
 
-## Contrôle du Processeur
+## Instructions de Manipulation de Bits
 
-33. **NOP**  
-    Aucune opération — délai d'un cycle machine.  
+23. **BSF f,b**  
+    Met le bit `b` du registre `f` à **1**.  
     ```assembly
-    NOP             ; Attente 1 cycle (≈ 200 ns à 20 MHz)
+    BSF STATUS, RP0 ; Passe en Bank 1
+    BSF PORTB, 0    ; Met RB0 à 1 (LED allumée)
     ```
 
-34. **SLEEP**  
+24. **BCF f,b**  
+    Met le bit `b` du registre `f` à **0**.  
+    ```assembly
+    BCF STATUS, RP0 ; Revient en Bank 0
+    BCF TRISB, 0    ; Configure RB0 en sortie
+    ```
+
+25. **BTFSC f,b**  
+    Teste le bit `b` de `f` — **saute si = 0** (Bit Test, Skip if Clear).  
+    ```assembly
+    BTFSC PORTA, 0  ; Skip si RA0 = 0
+    GOTO  ALLUME    ; Sinon, aller à ALLUME
+    ```
+
+26. **BTFSS f,b**  
+    Teste le bit `b` de `f` — **saute si = 1** (Bit Test, Skip if Set).  
+    ```assembly
+    BTFSS INTCON, GIE ; Skip si interruptions activées
+    GOTO  PAS_INT
+    ```
+
+---
+
+## Instructions Diverses
+
+27. **NOP**  
+    Aucune opération — délai d'un cycle machine.  
+    ```assembly
+    NOP             ; Attente 1 cycle  (utile dans les temporisations)
+    ```
+
+28. **CLRW**  
+    Efface W (W = 0). Affecte **Z**.  
+    ```assembly
+    CLRW            ; W = 0
+    ```
+
+29. **CLRF f**  
+    Efface le registre `f` (f = 0). Affecte **Z**.  
+    ```assembly
+    CLRF PORTB      ; PORTB = 0x00
+    ```
+
+30. **CLRWDT**  
+    Remet à zéro le chien de garde (Watchdog Timer).  
+    ```assembly
+    CLRWDT          ; Réinitialise le WDT pour éviter un reset
+    ```
+
+31. **SWAPF f,d**  
+    Échange le nibble haut et le nibble bas de `f`.  
+    ```assembly
+    SWAPF TEMP, W   ; W = nibbles de TEMP échangés
+    ```
+
+32. **COMF f,d**  
+    Complément à 1 de `f`. Affecte **Z**.  
+    ```assembly
+    COMF MASQUE, W  ; W = NOT MASQUE
+    ```
+
+33. **RLF f,d**  
+    Rotation à gauche de `f` via le Carry. Affecte **C**.  
+    ```assembly
+    ; Avant : C=0, VALEUR=0b10110011
+    RLF VALEUR, F   ; VALEUR=0b01100110, C=1
+    ```
+
+34. **RRF f,d**  
+    Rotation à droite de `f` via le Carry. Affecte **C**.  
+    ```assembly
+    ; Avant : C=1, VALEUR=0b10110010
+    RRF VALEUR, F   ; VALEUR=0b11011001, C=0
+    ```
+
+35. **SLEEP**  
     Met le PIC en mode veille (basse consommation). Arrête l'oscillateur.  
     ```assembly
     SLEEP           ; Entre en mode veille
     ```
 
-35. **CLRWDT**  
-    Remet à zéro le chien de garde (Watchdog Timer) pour éviter un reset.  
-    ```assembly
-    CLRWDT          ; Réinitialise le WDT
-    ```
+---
+
+## 4. Adressage Indirect (FSR / INDF)
+
+L'adressage indirect permet de parcourir dynamiquement la mémoire RAM via les registres **FSR** (pointeur) et **INDF** (fenêtre sur la valeur pointée).
+
+```assembly
+MOVLW 0x20
+MOVWF FSR       ; FSR pointe sur l'adresse 0x20
+MOVLW 0x55
+MOVWF INDF      ; Écrit 0x55 à l'adresse 0x20  (via FSR)
+```
 
 ---
 
-## Exemple Complet — Parcourir un Tableau avec ADDFSR
+## 5. Temporisation Logicielle
+
+Deux boucles imbriquées pour créer un délai logiciel :
 
 ```assembly
-; Contexte : FSR pointe sur le début d'un tableau en RAM.
-; On lit 4 octets consécutifs et on les additionne dans W.
+    MOVLW 250
+    MOVWF R1
+D1:
+    MOVLW 250
+    MOVWF R2
+D2:
+    NOP             ; 1 cycle d'attente
+    DECFSZ R2, F    ; R2--, skip si R2 = 0
+    GOTO   D2
+    DECFSZ R1, F    ; R1--, skip si R1 = 0
+    GOTO   D1
+                    ; Délai total ≈ 250 × 250 = 62 500 cycles
+```
 
-    ORG     0x000
-    GOTO    MAIN
+---
 
-    ORG     0x020
-TABLEAU
-    DT      0x10, 0x20, 0x30, 0x40  ; 4 valeurs en RAM
+## 6. Timer0
 
-MAIN
-    MOVLW   HIGH TABLEAU    ; Charger adresse haute
-    MOVWF   FSR1H
-    MOVLW   LOW  TABLEAU    ; Charger adresse basse
-    MOVWF   FSR1L
+- **TMR0** : compteur/temporisateur 8 bits
+- Configuré via **OPTION_REG** (source d'horloge, prescaler, front actif)
+- **T0IF** (bit 2 de INTCON) : flag de débordement de TMR0
 
-    CLRW                    ; W = 0 (accumulateur)
-    MOVLW   4               ; Compteur = 4 itérations
-    MOVWF   COMPTEUR
+```assembly
+BSF  STATUS, RP0        ; Bank 1
+MOVLW B'00000111'       ; Prescaler 1:256, horloge interne
+MOVWF OPTION_REG
+BCF  STATUS, RP0        ; Bank 0
+```
 
-BOUCLE
-    ADDWF   INDF1, 0        ; W = W + [FSR1]
-    ADDFSR  FSR1, 1         ; FSR1 = FSR1 + 1 (instruction clé !)
-    DECFSZ  COMPTEUR, 1     ; Compteur--, skip si = 0
-    GOTO    BOUCLE
+---
 
-    MOVWF   RESULTAT        ; Stocker la somme
-    SLEEP
+## 7. Interruptions
+
+- Vecteur d'interruption à **ORG 0x04**
+- Registre **INTCON** — bits principaux :
+
+| Bit | Nom  | Rôle |
+|-----|------|------|
+| 7 | GIE  | Autorisation globale des interruptions |
+| 5 | T0IE | Autorisation interruption Timer0 |
+| 4 | INTE | Autorisation interruption externe (RB0) |
+| 2 | T0IF | Flag de débordement Timer0 (à effacer manuellement) |
+
+```assembly
+    ORG 0x04            ; Vecteur d'interruption
+    ; Sauvegarde du contexte
+    MOVWF W_SAVE
+    SWAPF STATUS, W
+    MOVWF STATUS_SAVE
+
+    ; ... traitement de l'interruption ...
+
+    ; Restauration du contexte
+    SWAPF STATUS_SAVE, W
+    MOVWF STATUS
+    SWAPF W_SAVE, F
+    SWAPF W_SAVE, W
+    RETFIE              ; Retour + réactive GIE
+```
+
+---
+
+## 8. Watchdog Timer (WDT)
+
+- Timer de sécurité intégré : si non réinitialisé, provoque un **reset** du PIC.
+- Le bit **TO** (TIME-OUT) du registre STATUS = `0` indique un reset causé par le WDT.
+- Réinitialiser régulièrement avec `CLRWDT` dans la boucle principale.
+
+```assembly
+BOUCLE:
+    CLRWDT              ; Réinitialise le WDT à chaque tour
+    ; ... instructions utilisateur ...
+    GOTO BOUCLE
+```
+
+---
+
+## 9. Exemple Complet — Allumer une LED sur RB0
+
+```assembly
+; Objectif : Configurer RB0 en sortie et allumer une LED
+
+    ORG 0x00
+
+    BSF  STATUS, RP0    ; Aller en Bank 1 (pour accéder à TRISB)
+    BCF  TRISB, 0       ; Mettre RB0 en sortie (bit = 0)
+    BCF  STATUS, RP0    ; Revenir en Bank 0
+
+    BSF  PORTB, 0       ; Mettre RB0 à 1  → LED allumée
+
     END
 ```
 
 ---
 
+## 10. Bonnes Pratiques en Assembleur
+
+- **Toujours commenter** son code (`;` pour les commentaires)
+- **Utiliser des labels** plutôt que des adresses absolues
+- **Sauvegarder le contexte** (W et STATUS) dans les routines d'interruption
+- **Garder un style uniforme** : indentation cohérente, majuscules pour les mnémoniques
+- **Initialiser les TRIS** avant d'utiliser les ports (Bank 1)
+- **Réinitialiser le WDT** si le chien de garde est activé
+
+---
+
 ## Tableau Récapitulatif des Drapeaux Affectés
 
-| Instruction | Z | C | DC |
-|-------------|:-:|:-:|:--:|
-| ADDLW / ADDWF | ✓ | ✓ | ✓ |
-| SUBLW / SUBWF | ✓ | ✓ | ✓ |
-| ANDLW/IORWF/XORLW | ✓ | — | — |
-| INCF / DECF | ✓ | — | — |
-| COMF / MOVF | ✓ | — | — |
-| RLF / RRF | — | ✓ | — |
-| CLRF / CLRW | ✓ | — | — |
+| Instruction | Z | C |
+|-------------|:-:|:-:|
+| ADDLW / ADDWF | ✓ | ✓ |
+| SUBLW / SUBWF | ✓ | ✓ |
+| ANDLW / IORLW / XORLW | ✓ | — |
+| ANDWF / IORWF / XORWF | ✓ | — |
+| INCF / DECF | ✓ | — |
+| INCFSZ / DECFSZ | — | — |
+| COMF / MOVF | ✓ | — |
+| RLF / RRF | — | ✓ |
+| CLRF / CLRW | ✓ | — |
 
 ---
 
-## Notes Importantes
-
-- **Registre W** : accumulateur central, presque toutes les opérations passent par lui.
-- **Banques mémoire** : utiliser `BSF STATUS, RP0` / `BCF STATUS, RP0` pour changer de banque.
-- **Cycles** : 1 cycle machine = 4 périodes d'horloge. Les sauts (`GOTO`, `CALL`, `RETURN`, `RETFIE`) = **2 cycles**.
-- **INCFSZ / DECFSZ / BTFSC / BTFSS** : 1 cycle si pas de saut, **2 cycles** si saut effectué.
-- **FSR (File Select Register)** : registre d'index pour l'adressage indirect via `INDF`.
-
----
-
-<h3 align="center">🧑🏻‍💻 | Made By : <a href="https://github.com/t4lhawi" target="_blank">Mohamed Talhaoui</a></h3>
+<h3 align="center">🧑🏻‍💻 | Made By : <a href="https://github.com/mohamedtalhaouii" target="_blank">Mohamed Talhaoui</a></h3>
