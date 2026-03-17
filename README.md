@@ -1,5 +1,5 @@
 
-> Architecture **RISC 8 bits** — ~35 instructions, registre de travail **W (WREG)**.  
+> Architecture **RISC 8 bits** — ~35 instructions, registre de travail **W (Working Register - WREG)**.  
 > Paramètre `d` : `W` ou `0` = résultat dans **W**, `F` ou `1` = résultat dans **f**.  
 > Paramètre `b` : numéro de bit (0–7).
 
