@@ -1,12 +1,80 @@
-# Résumé des Instructions en Langage Assembleur (PIC16F84)
 
 > Architecture **RISC 8 bits** — ~35 instructions, registre de travail **W (WREG)**.  
 > Paramètre `d` : `W` ou `0` = résultat dans **W**, `F` ou `1` = résultat dans **f**.  
 > Paramètre `b` : numéro de bit (0–7).
 
+
+# Plan du Contenu :
+
+- ## **[Architecture du PIC16F84](#1-architecture-du-pic16f84)**
+   - **[Registres Spéciaux](#architecture-du-pic16f84)**
+   - **[Ports I/O](#1-architecture-du-pic16f84)**
+   - **[Banques Mémoire](#1-architecture-du-pic16f84)**
+
+- ## **[Registre STATUS](#2-registre-status)**
+   - **[RP0 — Sélection de Banque](#registre-status)**
+   - **[Z — Flag Zéro](#2-registre-status)**
+   - **[C — Flag Retenue](#2-registre-status)**
+
+- ## **[Structure d'un Programme](#structure-dun-programme)**
+   - **[ORG 0x00 — Point d'Entrée Principal](#3-structure-dun-programme)**
+   - **[ORG 0x04 — Vecteur d'Interruption](#3-structure-dun-programme)**
+
+- ## **[Instructions de Déplacement](#instructions-de-déplacement)**
+   - **[MOVLW k](#instructions-de-déplacement)**
+   - **[MOVWF f](#instructions-de-déplacement)**
+   - **[MOVF f,d](#instructions-de-déplacement)**
+
+- ## **[Instructions Logiques / Binaires](#instructions-logiques--binaires)**
+   - **[ANDLW / ANDWF](#instructions-logiques--binaires)**
+   - **[IORLW / IORWF](#instructions-logiques--binaires)**
+   - **[XORLW / XORWF](#instructions-logiques--binaires)**
+
+- ## **[Instructions Arithmétiques](#instructions-arithmétiques)**
+   - **[ADDLW / ADDWF](#instructions-arithmétiques)**
+   - **[SUBLW / SUBWF](#instructions-arithmétiques)**
+   - **[INCF / DECF](#instructions-arithmétiques)**
+   - **[INCFSZ / DECFSZ](#instructions-arithmétiques)**
+
+- ## **[Instructions de Contrôle / Saut](#instructions-de-contrôle--saut)**
+   - **[GOTO / CALL](#instructions-de-contrôle--saut)**
+   - **[RETURN / RETLW](#instructions-de-contrôle--saut)**
+   - **[RETFIE](#instructions-de-contrôle--saut)**
+
+- ## **[Instructions de Manipulation de Bits](#instructions-de-manipulation-de-bits)**
+   - **[BSF / BCF](#instructions-de-manipulation-de-bits)**
+   - **[BTFSC / BTFSS](#instructions-de-manipulation-de-bits)**
+
+- ## **[Instructions Diverses](#instructions-diverses)**
+   - **[NOP / CLRW / CLRF](#instructions-diverses)**
+   - **[SWAPF / COMF](#instructions-diverses)**
+   - **[RLF / RRF](#instructions-diverses)**
+   - **[SLEEP / CLRWDT](#instructions-diverses)**
+
+- ## **[Adressage Indirect — FSR / INDF](#4-adressage-indirect-fsr--indf)**
+
+- ## **[Temporisation Logicielle](#5-temporisation-logicielle)**
+
+- ## **[Timer0 (TMR0)](#6-timer0)**
+   - **[OPTION_REG — Prescaler & Source d'Horloge](#6-timer0)**
+   - **[T0IF — Flag de Débordement](#6-timer0)**
+
+- ## **[Interruptions](#7-interruptions)**
+   - **[Registre INTCON](#7-interruptions)**
+   - **[Sauvegarde & Restauration du Contexte](#7-interruptions)**
+
+- ## **[Watchdog Timer (WDT)](#8-watchdog-timer-wdt)**
+
+<!---
+<h3 align="center"><a href="https://ww1.microchip.com/downloads/jp/DeviceDoc/jp547043.pdf" target="_blank">Data Sheet - PIC18(L)F2X/4XK22</a></h3>
+-->
 ---
 
-## 1. Architecture du PIC16F84
+<h3 align="center"><a href="https://github.com/t4lhawi/Embedded-C" target="_blank">Programmation en C Embarqué</a></h3>
+
+---
+
+## Architecture du PIC16F84
 
 - Microcontrôleur **8 bits**, architecture **RISC**
 - **Deux banques mémoire** : Bank 0 et Bank 1 (sélectionnées via **RP0** du registre STATUS)
@@ -15,7 +83,7 @@
 
 ---
 
-## 2. Registre STATUS
+## Registre STATUS
 
 | Bit | Nom | Rôle |
 |-----|-----|------|
@@ -25,7 +93,7 @@
 
 ---
 
-## 3. Structure d'un Programme
+## Structure d'un Programme
 
 ```assembly
     ORG 0x00        ; Point d'entrée du programme principal
