@@ -81,6 +81,8 @@
 - **Ports** : PORTA (5 bits : RA0–RA4) et PORTB (8 bits : RB0–RB7)
 - **Registres spéciaux** : WREG, STATUS, FSR, INDF, TMR0, PCL, INTCON, OPTION_REG, TRISB, TRISA
 
+<img alt="pic16f84_ram_svg_white" src="https://github.com/user-attachments/assets/570b8a7d-992f-41e8-861a-890c4d6bb0f0" />
+
 ---
 
 ## 2. Registre STATUS
@@ -451,8 +453,6 @@ BOUCLE:
     ; ... instructions utilisateur ...
     GOTO BOUCLE
 ```
-
-<img alt="pic16f84_ram_svg_white" src="https://github.com/user-attachments/assets/570b8a7d-992f-41e8-861a-890c4d6bb0f0" />
 
 ---
 
