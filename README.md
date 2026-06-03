@@ -452,6 +452,7 @@ BOUCLE:
     GOTO BOUCLE
 ```
 
+<img alt="pic16f84_ram_svg_white" src="https://github.com/user-attachments/assets/570b8a7d-992f-41e8-861a-890c4d6bb0f0" />
 
 ---
 
